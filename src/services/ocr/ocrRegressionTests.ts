@@ -171,6 +171,32 @@ export class OCRRegressionTests {
         email: 'jane@global.com',
       },
     },
+    {
+      name: 'Case 9: Genuine Social Enterprise Card (Head Office + Local Office + Counselor)',
+      lines: [
+        'INE',
+        'Abu Taiyub',
+        'Health Counselor',
+        'Genuine Social Enterprise',
+        '01850-005559',
+        '01869-447888',
+        'Head Office:',
+        '31/C, Wazi Complex',
+        'Sheghun Bagicha, Dhaka',
+        'Local Office: Al-Shifa Enterprise',
+        'Sheikh Abul Market (Near Boro Mosque)',
+        '3rd floor, Main Road Sonagazi, Feni',
+        'All',
+      ],
+      expected: {
+        fullName: 'Abu Taiyub',
+        designation: 'Health Counselor',
+        company: 'Genuine Social Enterprise',
+        phone: '01850-005559',
+        alternatePhone: '01869-447888',
+        city: 'Dhaka',
+      },
+    },
   ];
 
   /**

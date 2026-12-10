@@ -78,8 +78,28 @@ export class LayoutReconstructor {
       }
     }
 
-    // Convert each cluster to an OcrLine, sorting words horizontally (X)
-    const lines: OcrLine[] = clusters.map(cluster => this.createLineFromWords(cluster));
+    // Split any Y-cluster that has a large horizontal gap (e.g. left logo vs right text column)
+    const maxWordGap = Math.max(medianWordHeight * 3.5, 0);
+    const segmentedClusters: OcrWord[][] = [];
+    for (const cluster of clusters) {
+      const sortedX = [...cluster].sort((a, b) => a.boundingBox.x - b.boundingBox.x);
+      let currentSegment: OcrWord[] = [sortedX[0]];
+      for (let i = 1; i < sortedX.length; i++) {
+        const prev = sortedX[i - 1];
+        const curr = sortedX[i];
+        const gap = curr.boundingBox.x - (prev.boundingBox.x + prev.boundingBox.width);
+        if (maxWordGap > 0 && gap > maxWordGap) {
+          segmentedClusters.push(currentSegment);
+          currentSegment = [curr];
+        } else {
+          currentSegment.push(curr);
+        }
+      }
+      segmentedClusters.push(currentSegment);
+    }
+
+    // Convert each segment to an OcrLine, sorting words horizontally (X)
+    const lines: OcrLine[] = segmentedClusters.map(cluster => this.createLineFromWords(cluster));
 
     // Sort lines vertically from top to bottom
     lines.sort((a, b) => a.boundingBox.y - b.boundingBox.y);

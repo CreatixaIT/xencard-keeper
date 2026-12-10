@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator, Modal } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator, Modal, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
@@ -16,6 +16,10 @@ export default function RegisterScreen() {
   const [loading, setLoading] = useState(false);
   const [showIdModal, setShowIdModal] = useState(false);
   const [generatedXencardId, setGeneratedXencardId] = useState('');
+
+  const designationRef = useRef<TextInput>(null);
+  const dobRef = useRef<TextInput>(null);
+  const referralRef = useRef<TextInput>(null);
 
   const handleRegister = async () => {
     if (!fullName.trim() || !designation.trim() || !dateOfBirth.trim()) {
@@ -71,71 +75,94 @@ export default function RegisterScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={24} color="#E63329" />
-        </TouchableOpacity>
-
-        <Text style={styles.title}>New Registration</Text>
-        <Text style={styles.subtitle}>Create your Xencard account</Text>
-
-        <View style={styles.form}>
-          <Text style={styles.label}>Full Name *</Text>
-          <TextInput
-            style={styles.input}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholder="Enter your full name"
-            placeholderTextColor="#8E8E93"
-            autoCapitalize="words"
-          />
-
-          <Text style={styles.label}>Designation *</Text>
-          <TextInput
-            style={styles.input}
-            value={designation}
-            onChangeText={setDesignation}
-            placeholder="Enter your designation"
-            placeholderTextColor="#8E8E93"
-            autoCapitalize="words"
-          />
-
-          <Text style={styles.label}>Date of Birth *</Text>
-          <TextInput
-            style={styles.input}
-            value={dateOfBirth}
-            onChangeText={setDateOfBirth}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#8E8E93"
-          />
-
-          <Text style={styles.label}>Referral Code (Optional)</Text>
-          <TextInput
-            style={styles.input}
-            value={referralCode}
-            onChangeText={setReferralCode}
-            placeholder="Enter referral code for +20 cards"
-            placeholderTextColor="#8E8E93"
-            autoCapitalize="characters"
-          />
-
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
           <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleRegister}
-            disabled={loading}
+            style={styles.backButton}
+            onPress={() => router.back()}
           >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.buttonText}>Create Account</Text>
-            )}
+            <Ionicons name="arrow-back" size={24} color="#E63329" />
           </TouchableOpacity>
+
+          <Text style={styles.title}>New Registration</Text>
+          <Text style={styles.subtitle}>Create your Xencard account</Text>
+
+          <View style={styles.form}>
+            <Text style={styles.label}>Full Name *</Text>
+            <TextInput
+              style={styles.input}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Enter your full name"
+              placeholderTextColor="#8E8E93"
+              autoCapitalize="words"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => designationRef.current?.focus()}
+            />
+
+            <Text style={styles.label}>Designation *</Text>
+            <TextInput
+              ref={designationRef}
+              style={styles.input}
+              value={designation}
+              onChangeText={setDesignation}
+              placeholder="Enter your designation"
+              placeholderTextColor="#8E8E93"
+              autoCapitalize="words"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => dobRef.current?.focus()}
+            />
+
+            <Text style={styles.label}>Date of Birth *</Text>
+            <TextInput
+              ref={dobRef}
+              style={styles.input}
+              value={dateOfBirth}
+              onChangeText={setDateOfBirth}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor="#8E8E93"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => referralRef.current?.focus()}
+            />
+
+            <Text style={styles.label}>Referral Code (Optional)</Text>
+            <TextInput
+              ref={referralRef}
+              style={styles.input}
+              value={referralCode}
+              onChangeText={setReferralCode}
+              placeholder="Enter referral code for +20 cards"
+              placeholderTextColor="#8E8E93"
+              autoCapitalize="characters"
+              returnKeyType="done"
+              onSubmitEditing={handleRegister}
+            />
+
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={handleRegister}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.buttonText}>Create Account</Text>
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
+      </ScrollView>
 
       <Modal
         visible={showIdModal}
@@ -172,7 +199,7 @@ export default function RegisterScreen() {
           </View>
         </View>
       </Modal>
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -180,6 +207,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0D0A0B',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 48,
   },
   content: {
     flex: 1,

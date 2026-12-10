@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { createUserProfile, getProfileByReferralCode, getUserProfile } from '../../src/db/repositories/userProfileRepository';
 
@@ -11,6 +11,10 @@ export default function OnboardingScreen() {
   const [referralCode, setReferralCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [isChecking, setIsChecking] = useState(true);
+
+  const designationRef = useRef<TextInput>(null);
+  const dobRef = useRef<TextInput>(null);
+  const referralRef = useRef<TextInput>(null);
 
   useEffect(() => {
     checkOnboardingStatus();
@@ -75,69 +79,92 @@ export default function OnboardingScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      <View style={styles.content}>
-        <Text style={styles.title}>Welcome to Xencard</Text>
-        <Text style={styles.subtitle}>Your intelligent business card manager</Text>
+    <KeyboardAvoidingView
+      style={styles.container}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
+          <Text style={styles.title}>Welcome to Xencard</Text>
+          <Text style={styles.subtitle}>Your intelligent business card manager</Text>
 
-        <View style={styles.form}>
-          <Text style={styles.label}>Full Name *</Text>
-          <TextInput
-            style={styles.input}
-            value={fullName}
-            onChangeText={setFullName}
-            placeholder="Enter your full name"
-            placeholderTextColor="#8E8E93"
-          />
+          <View style={styles.form}>
+            <Text style={styles.label}>Full Name *</Text>
+            <TextInput
+              style={styles.input}
+              value={fullName}
+              onChangeText={setFullName}
+              placeholder="Enter your full name"
+              placeholderTextColor="#8E8E93"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => designationRef.current?.focus()}
+            />
 
-          <Text style={styles.label}>Designation *</Text>
-          <TextInput
-            style={styles.input}
-            value={designation}
-            onChangeText={setDesignation}
-            placeholder="Enter your designation"
-            placeholderTextColor="#8E8E93"
-          />
+            <Text style={styles.label}>Designation *</Text>
+            <TextInput
+              ref={designationRef}
+              style={styles.input}
+              value={designation}
+              onChangeText={setDesignation}
+              placeholder="Enter your designation"
+              placeholderTextColor="#8E8E93"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => dobRef.current?.focus()}
+            />
 
-          <Text style={styles.label}>Date of Birth *</Text>
-          <TextInput
-            style={styles.input}
-            value={dateOfBirth}
-            onChangeText={setDateOfBirth}
-            placeholder="YYYY-MM-DD"
-            placeholderTextColor="#8E8E93"
-          />
+            <Text style={styles.label}>Date of Birth *</Text>
+            <TextInput
+              ref={dobRef}
+              style={styles.input}
+              value={dateOfBirth}
+              onChangeText={setDateOfBirth}
+              placeholder="YYYY-MM-DD"
+              placeholderTextColor="#8E8E93"
+              returnKeyType="next"
+              blurOnSubmit={false}
+              onSubmitEditing={() => referralRef.current?.focus()}
+            />
 
-          <Text style={styles.label}>Referral Code (Optional)</Text>
-          <TextInput
-            style={styles.input}
-            value={referralCode}
-            onChangeText={setReferralCode}
-            placeholder="Enter referral code for +20 cards"
-            placeholderTextColor="#8E8E93"
-            autoCapitalize="characters"
-          />
+            <Text style={styles.label}>Referral Code (Optional)</Text>
+            <TextInput
+              ref={referralRef}
+              style={styles.input}
+              value={referralCode}
+              onChangeText={setReferralCode}
+              placeholder="Enter referral code for +20 cards"
+              placeholderTextColor="#8E8E93"
+              autoCapitalize="characters"
+              returnKeyType="done"
+              onSubmitEditing={handleCompleteOnboarding}
+            />
 
-          <TouchableOpacity
-            style={[styles.button, loading && styles.buttonDisabled]}
-            onPress={handleCompleteOnboarding}
-            disabled={loading}
-          >
-            {loading ? (
-              <ActivityIndicator color="#FFF" />
-            ) : (
-              <Text style={styles.buttonText}>Get Started</Text>
-            )}
-          </TouchableOpacity>
+            <TouchableOpacity
+              style={[styles.button, loading && styles.buttonDisabled]}
+              onPress={handleCompleteOnboarding}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFF" />
+              ) : (
+                <Text style={styles.buttonText}>Get Started</Text>
+              )}
+            </TouchableOpacity>
 
-          <View style={styles.infoBox}>
-            <Text style={styles.infoText}>🎁 Start with 100 card slots</Text>
-            <Text style={styles.infoText}>📱 Scan business cards instantly</Text>
-            <Text style={styles.infoText}>🔍 Find contacts quickly</Text>
+            <View style={styles.infoBox}>
+              <Text style={styles.infoText}>🎁 Start with 100 card slots</Text>
+              <Text style={styles.infoText}>📱 Scan business cards instantly</Text>
+              <Text style={styles.infoText}>🔍 Find contacts quickly</Text>
+            </View>
           </View>
         </View>
-      </View>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -145,6 +172,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#F2F2F7',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    paddingBottom: 48,
   },
   content: {
     flex: 1,

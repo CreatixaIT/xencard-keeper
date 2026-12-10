@@ -43,13 +43,15 @@ export class BusinessCardExtractor {
       'Full Stack Developer', 'Frontend Developer', 'Backend Developer', 'Web Developer', 'Mobile Developer', 'Developer',
       'Data Scientist', 'Data Analyst', 'Business Analyst', 'System Analyst', 'Financial Analyst', 'Analyst',
       'Senior Consultant', 'Consultant', 'Advisor', 'Strategist', 'Specialist',
-      'Team Lead', 'Tech Lead', 'Lead', 'Head of', 'Head',
+      'Team Lead', 'Tech Lead', 'Lead', 'Head of', 'Department Head', 'Unit Head', 'Team Head', 'Division Head', 'Branch Head',
       'Senior Officer', 'Chief Officer', 'Officer', 'Executive', 'Senior Executive',
       'Associate Director', 'Senior Associate', 'Associate',
       'Advocate', 'Lawyer', 'Barrister', 'Legal Counsel', 'Counsel',
+      'Health Counselor', 'Counselor', 'Counsellor', 'Therapist', 'Pharmacist', 'Nurse', 'Dentist', 'Pathologist', 'Technician',
       'Doctor', 'Physician', 'Surgeon', 'Professor', 'Assistant Professor', 'Associate Professor', 'Lecturer',
       'Company Secretary', 'Auditor', 'Chartered Accountant', 'Accountant',
       'Coordinator', 'Administrator', 'Supervisor', 'Representative', 'Registrar',
+      'Graphic Designer', 'UI/UX Designer', 'Designer', 'Content Writer', 'Digital Marketer', 'Marketer',
     ];
 
     this.organizationSuffixes = [
@@ -335,7 +337,10 @@ export class BusinessCardExtractor {
       if (this.isWebsite(text)) continue;
       if (this.isDesignation(text)) continue;
       if (this.hasOrganizationSuffix(text)) continue;
+      if (this.isOrganizationTerm(text)) continue;
       if (this.isAddressLine(text)) continue;
+      if (/[()]/.test(text)) continue; // Parenthetical notes/landmarks like (Near Boro Mosque)
+      if (/\b(?:head|local|branch|corporate|registered|main|regional)\s+office\b/i.test(text)) continue;
       if (/\b\d{4,}\b/.test(text)) continue; // Long numbers
 
       // Clean non-name characters
@@ -901,8 +906,9 @@ export class BusinessCardExtractor {
 
   isDesignation(text: string): boolean {
     const clean = text.replace(/^(?:designation|title|role|position)\s*[:.-]\s*/i, '').trim();
-    // Negative check: addresses often have "head office"
-    if (/\b(?:head\s+office|branch\s+office|registered\s+office)\b/i.test(clean)) return false;
+    // Negative check: addresses often have "head office", "local office", "31/C, Wazi Complex", etc.
+    if (/\b(?:head|branch|registered|local|corporate|main|regional)\b.*\boffice\b/i.test(clean)) return false;
+    if (this.isAddressLine(clean)) return false;
 
     for (const title of this.jobTitleKeywords) {
       const regex = new RegExp(`\\b${title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
@@ -928,14 +934,17 @@ export class BusinessCardExtractor {
     }
 
     const addressIndicators = [
-      /\b(?:road|street|avenue|lane|boulevard|highway|drive)\b/i,
+      /\b(?:head|local|branch|corporate|registered|main|regional)\s+office\b/i,
+      /\b(?:road|street|avenue|lane|boulevard|highway|drive|sarani|sarak)\b/i,
       /\b\w+\s+(?:rd\.?|st\.?|ave\.?|ln\.?|blvd\.?|dr\.?)\b/i, // "Main St.", "Tech Blvd", "Oak Dr."
-      /\b(?:building|bldg\.?|floor|fl\.?|tower|block|house|suite|ste\.?|level|plaza|annex|room)\b/i,
-      /\b(?:sector|area|nagar|bazar|bazaar|colony|post|zip|thana|district|zone|park)\b/i,
-      /\b(?:motijheel|gulshan|banani|dhanmondi|uttara|mirpur|kawran\s+bazar|agrabad)\b/i,
+      /\b(?:building|bldg\.?|floor|fl\.?|tower|block|house|suite|ste\.?|level|plaza|annex|room|complex|market|mosque|mandir)\b/i,
+      /\b(?:sector|area|nagar|bazar|bazaar|bagicha|colony|post|zip|thana|district|zone|park|near|opposite|beside)\b/i,
+      /\b(?:motijheel|gulshan|banani|dhanmondi|uttara|mirpur|kawran\s+bazar|agrabad|sheghun\s+bagicha|segunbagicha|sonagazi)\b/i,
       /\b\d{1,4}(?:st|nd|rd|th)?\s+(?:floor|level|block|building|road|street|avenue|sec(?:tor)?|house|suite)\b/i,
+      /\b\d{1,4}\/[A-Za-z0-9]+\b/, // Plot/holding numbers like 31/C
       /\b(?:house|holding|plot|flat|suite)\s*#?\s*\d+/i,
-      /\b(?:dhaka|chittagong|chattogram|sylhet|rajshahi|khulna)[-\s]?\d{4}\b/i, // Postal format
+      /\b(?:dhaka|chittagong|chattogram|sylhet|rajshahi|khulna|feni|cumilla|comilla)[-\s]?\d{4}\b/i, // Postal format
+      /,\s*(?:dhaka|chattogram|chittagong|sylhet|rajshahi|khulna|barishal|rangpur|mymensingh|cumilla|comilla|gazipur|narayanganj|feni|bangladesh|india|usa|uk|dubai|singapore)\b/i, // ", Dhaka", ", Feni"
     ];
 
     return addressIndicators.some(regex => regex.test(text));

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TextInput, TouchableOpacity, Alert, ActivityIndicator, KeyboardAvoidingView, ScrollView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { syncService } from '../../src/services/sync/syncService';
@@ -38,57 +38,68 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.background }]}>
-      <View style={styles.content}>
-        <TouchableOpacity
-          style={styles.backButton}
-          onPress={() => router.back()}
-        >
-          <Ionicons name="arrow-back" size={24} color={colors.accent} />
-        </TouchableOpacity>
-
-        <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
-        <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Access your Xencard account</Text>
-
-        <View style={styles.form}>
-          <Text style={[styles.label, { color: colors.text }]}>Enter your 6-Character Xencard ID</Text>
-          <TextInput
-            style={[
-              styles.input,
-              { backgroundColor: colors.input, color: colors.text, borderColor: colors.border },
-            ]}
-            value={xencardId}
-            onChangeText={setXencardId}
-            placeholder="e.g. MO98K4"
-            placeholderTextColor={colors.textSecondary}
-            autoCapitalize="characters"
-            maxLength={16}
-            textAlign="center"
-          />
-
+    <KeyboardAvoidingView
+      style={[styles.container, { backgroundColor: colors.background }]}
+      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+    >
+      <ScrollView
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.content}>
           <TouchableOpacity
-            style={[styles.button, { backgroundColor: colors.accent }, loading && styles.buttonDisabled]}
-            onPress={handleLogin}
-            disabled={loading}
+            style={styles.backButton}
+            onPress={() => router.back()}
           >
-            {loading ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.buttonText}>Log In</Text>
-            )}
+            <Ionicons name="arrow-back" size={24} color={colors.accent} />
           </TouchableOpacity>
-        </View>
 
-        <View style={[styles.infoBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={[styles.infoText, { color: colors.textSecondary }]}>
-            Don't have an Xencard ID?
-          </Text>
-          <TouchableOpacity onPress={() => router.push('/auth/register')}>
-            <Text style={[styles.linkText, { color: colors.accentSecondary }]}>Create one now</Text>
-          </TouchableOpacity>
+          <Text style={[styles.title, { color: colors.text }]}>Log In</Text>
+          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>Access your Xencard account</Text>
+
+          <View style={styles.form}>
+            <Text style={[styles.label, { color: colors.text }]}>Enter your 6-Character Xencard ID</Text>
+            <TextInput
+              style={[
+                styles.input,
+                { backgroundColor: colors.input, color: colors.text, borderColor: colors.border },
+              ]}
+              value={xencardId}
+              onChangeText={setXencardId}
+              placeholder="e.g. MO98K4"
+              placeholderTextColor={colors.textSecondary}
+              autoCapitalize="characters"
+              maxLength={16}
+              textAlign="center"
+              returnKeyType="done"
+              onSubmitEditing={handleLogin}
+            />
+
+            <TouchableOpacity
+              style={[styles.button, { backgroundColor: colors.accent }, loading && styles.buttonDisabled]}
+              onPress={handleLogin}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.buttonText}>Log In</Text>
+              )}
+            </TouchableOpacity>
+          </View>
+
+          <View style={[styles.infoBox, { backgroundColor: colors.card, borderColor: colors.border }]}>
+            <Text style={[styles.infoText, { color: colors.textSecondary }]}>
+              Don't have an Xencard ID?
+            </Text>
+            <TouchableOpacity onPress={() => router.push('/auth/register')}>
+              <Text style={[styles.linkText, { color: colors.accentSecondary }]}>Create one now</Text>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
-    </View>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
@@ -96,6 +107,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0D0A0B',
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingBottom: 40,
   },
   content: {
     flex: 1,
